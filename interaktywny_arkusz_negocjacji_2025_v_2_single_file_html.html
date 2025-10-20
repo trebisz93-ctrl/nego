@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interaktywny arkusz negocjacji 2025</title>
+  <style>
+    :root{
+      --bg:#0f1216; --panel:#141923; --muted:#97a1b0; --text:#e7ecf3; --accent:#5db2ff; --danger:#ff6b6b; --ok:#5ad786; --warn:#f4c76a;
+      --grid-gap:12px; --radius:12px; --radius-sm:8px; --shadow:0 6px 18px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(9,12,16,.95),rgba(9,12,16,.8));backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid #1f2632}
+    .wrap{max-width:1400px;margin:0 auto;padding:14px 18px}
+    h1{margin:0 0 6px;font-size:20px;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:12px}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .toolbar .group{display:flex;gap:8px;flex-wrap:wrap}
+    button, .btn{background:#1b2230;border:1px solid #2a3446;color:var(--text);padding:8px 10px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s ease,background .2s}
+    button:hover{background:#202a3b}
+    button:active{transform:translateY(1px)}
+    .btn-danger{border-color:#4a1f28;background:#2a0f14;color:#ffd7d7}
+    .btn-ok{border-color:#223c2b;background:#112016;color:#d9ffe6}
+    select,input,textarea{background:#0f1420;border:1px solid #2a3446;color:var(--text);border-radius:8px;padding:7px 8px}
+    input[type="number"]{width:140px;text-align:right}
+    input[type="text"]{width:100%}
+    input[disabled]{opacity:.7;cursor:not-allowed}
+    label.small{font-size:12px;color:var(--muted)}
+
+    main{display:grid;grid-template-columns:320px 1fr;gap:var(--grid-gap);padding:16px}
+    aside{background:var(--panel);border:1px solid #222a38;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);align-self:start;position:sticky;top:78px}
+    aside h3{margin:0 0 10px;font-size:14px}
+    .muted{color:var(--muted)}
+    .rules-list{max-height:260px;overflow:auto;border:1px dashed #2b3546;border-radius:10px;padding:8px}
+    .rule-item{display:flex;justify-content:space-between;gap:8px;padding:6px;border-radius:8px}
+    .rule-item:hover{background:#171e2b}
+    .rule-form{margin-top:10px;border:1px solid #2a3446;border-radius:10px;padding:10px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:var(--grid-gap)}
+    .col{background:var(--panel);border:1px solid #222a38;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .col-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #1f2736}
+    .col-head .left{display:flex;align-items:center;gap:8px}
+    .badge{font-size:11px;padding:3px 6px;border:1px solid #334159;border-radius:999px;color:#b7c4d9}
+    .section{margin:12px}
+    .section-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .section-title{font-weight:600}
+    .rows{display:flex;flex-direction:column;gap:6px}
+    /* label | value | suffix | yoy | cfg */
+    .row{display:grid;grid-template-columns:1fr 160px 36px 110px 32px;gap:8px;align-items:center}
+    .row .yoy{font-size:12px;color:var(--muted);text-align:right}
+    .row .cfg{display:flex;align-items:center;justify-content:center;border:1px solid #2a3446;border-radius:8px;height:32px;background:#0e1420;cursor:pointer}
+    .row .cfg:hover{background:#151d2c}
+    .row .suffix{font-size:12px;color:var(--muted);text-align:center}
+
+    .total{margin-top:8px;padding:10px;border-top:1px dashed #2a3446;display:flex;justify-content:space-between;align-items:center;background:#101726;border-radius:8px}
+    .total .yoy{font-size:12px}
+
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px}
+    .kpi{background:#101726;border:1px solid #222a38;border-radius:12px;padding:12px}
+    .kpi .label{font-size:12px;color:var(--muted)}
+    .kpi .val{font-size:20px;margin-top:6px;text-align:right}
+
+    footer{padding:12px 18px;color:var(--muted)}
+
+    .status{font-size:12px;color:var(--muted)}
+    .spacer{flex:1}
+
+    .fold{cursor:pointer;color:#cfe0ff}
+
+    /* Print */
+    @media print{
+      header, aside, .toolbar, footer{display:none !important}
+      main{display:block;padding:0}
+      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+      .col{break-inside:avoid;page-break-inside:avoid}
+      @page { size: A4 landscape; margin: 10mm }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Interaktywny arkusz negocjacji 2025</h1>
+      <div class="sub">Lekki, bezserwerowy arkusz do porównywania scenariuszy i dynamik r/r. Działa lokalnie – bez backendu.</div>
+      <div class="toolbar">
+        <div class="group">
+          <button id="addScenarioBtn">+ Dodaj scenariusz</button>
+          <button id="dupScenarioBtn">Duplikuj bieżący</button>
+          <button id="exportJsonBtn">Eksport JSON</button>
+          <button id="importJsonBtn">Import JSON</button>
+          <button id="exportCsvBtn">Eksport CSV</button>
+          <button id="printBtn">Wydrukuj / PDF</button>
+        </div>
+        <div class="group" style="align-items:center">
+          <label class="small">Bazowy YoY:&nbsp;
+            <select id="baselineSelect"></select>
+          </label>
+        </div>
+        <div class="spacer"></div>
+        <div id="saveStatus" class="status">– zapisano</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h3>Instrukcja / Pomoc</h3>
+      <ul class="muted">
+        <li>Edycja wartości w komórkach – automatyczny zapis do localStorage.</li>
+        <li>Ustaw reguły w Panelu Reguł (manual / % z wiersza / kopiuj).</li>
+        <li>Wybierz scenariusz bazowy do YoY w toolbarze.</li>
+        <li>Eksport / Import JSON oraz eksport CSV (;).</li>
+        <li>Drukuj w A4 poziomo – sekcje nie łamią się.</li>
+      </ul>
+      <div style="display:flex;gap:8px;margin:10px 0 12px">
+        <button id="addRowBtn">+ Dodaj wiersz</button>
+        <button id="addSectionBtn">+ Dodaj sekcję</button>
+      </div>
+
+      <h3 style="margin-top:12px">Panel Reguł</h3>
+      <div class="rules-list" id="rulesList"></div>
+      <div class="rule-form" id="ruleForm" style="display:none">
+        <div style="margin-bottom:8px"><strong id="rfTitle">—</strong></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label><input type="radio" name="rfMode" value="manual"> ręcznie</label>
+          <label><input type="radio" name="rfMode" value="percent-of"> % z wiersza</label>
+          <label><input type="radio" name="rfMode" value="copy"> = wartość wiersza</label>
+        </div>
+        <div style="margin-top:8px">
+          <label class="small">Sekcja źródłowa<br>
+            <select id="rfSec"></select>
+          </label>
+        </div>
+        <div style="margin-top:8px">
+          <label class="small">Wiersz źródłowy<br>
+            <select id="rfRow"></select>
+          </label>
+        </div>
+        <div style="margin-top:8px">
+          <label class="small">Procent (np. 17 oznacza 17%)<br>
+            <input id="rfPercent" type="number" step="0.01">
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="rfSave" class="btn-ok">Zapisz regułę</button>
+          <button id="rfCancel">Anuluj</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <footer class="wrap">Działa lokalnie (localStorage). Brak połączenia z serwerem. © 2025</footer>
+
+  <script>
+  (function(){
+    // ----- Utilities -----
+    var CURRENCY='zł';
+    function uid(){ return 'id'+Math.random().toString(36).slice(2,9) }
+    function deepClone(o){ return JSON.parse(JSON.stringify(o)) }
+    function num(x){
+      if (typeof x === 'number') return isFinite(x)?x:0;
+      if (typeof x === 'string'){
+        var s = x.replace(/\s+/g,'').replace(',','.');
+        var v = parseFloat(s); return isFinite(v)?v:0;
+      }
+      return 0;
+    }
+    function fmtPLN(v){
+      if (v===null || typeof v==='undefined' || isNaN(v)) return '–';
+      var n = Math.round((+v + Number.EPSILON)*100)/100;
+      var parts = n.toFixed(2).split('.');
+      var int = parts[0]; var dec = parts[1];
+      var rgx = /\B(?=(\d{3})+(?!\d))/g; int = int.replace(rgx,' ');
+      return int+','+dec;
+    }
+    function fmtPct(v){ if (v===null||typeof v==='undefined'||!isFinite(v)) return '–'; return (v*100).toFixed(1).replace('.',',')+'%'}
+    function yoy(curr, base){ if (!isFinite(base) || base===0) return null; return (curr-base)/base }
+
+    // ----- Default structure -----
+    var defaultStructure = [
+      { key:'PLAN', title:'PLAN', totalLabel:'Razem', rows:[
+        {key:'sellin', label:'sell in'},
+        {key:'sellout', label:'sell out'},
+        {key:'udzial', label:'% inwestycji', type:'percent'}
+      ]},
+      { key:'rabaty_flow', title:'Budżet rabatowy przepływowy', totalLabel:'Total budżet rabat', rows:[
+        {key:'rabat', label:'Rabat'},
+        {key:'rreporty', label:'Rabat raporty'}
+      ]},
+      { key:'kontrakty_m', title:'Kontrakt (matryca)', totalLabel:'Matryca TOTAL', rows:[
+        {key:'q1', label:'Q1 lub C1'},
+        {key:'q2', label:'Q2 lub C2'},
+        {key:'q3', label:'Q3 lub C3'},
+        {key:'q4', label:'Q4 lub TOTAL CYCLE'}
+      ]},
+      { key:'kontrakty_v', title:'Kontrakt (widoczność)', totalLabel:'Widoczność TOTAL', rows:[
+        {key:'v1', label:'Q1 lub C1'},
+        {key:'v2', label:'Q2 lub C2'},
+        {key:'v3', label:'Q3 lub C3'},
+        {key:'v4', label:'Q4 lub TOTAL CYCLE'}
+      ]},
+      { key:'tm_okam', title:'Budżet TM (budżet OKAM)', totalLabel:'Budżety Mkt TOTAL', rows:[
+        {key:'tm', label:'TM/\u2192 budżet ABP$'},
+        {key:'bsl', label:'BSL + B$V (PRGM)'},
+        {key:'ontop', label:'ONTOP 2024'}
+      ]},
+      { key:'sum', title:'Podsumowania', totalLabel:'Total inwestycje', rows:[
+        {key:'suma', label:'Total inwestycje'},
+        {key:'ppct', label:'% inwestycji', type:'percent'}
+      ]}
+    ];
+
+    // ----- State -----
+    var state = {
+      scenarios: [],
+      baselineId: null,
+      sections: deepClone(defaultStructure),
+      formulas: {},
+      currentScenario: null
+    };
+
+    var LS_KEY = 'negocjacje2025';
+
+    function init(){
+      try{
+        var raw = localStorage.getItem(LS_KEY);
+        if (raw){ var parsed = JSON.parse(raw); if (parsed && parsed.scenarios && parsed.sections){ state = parsed; }
+        }
+      }catch(e){ console.warn('Błąd odczytu localStorage', e) }
+
+      if (!state.scenarios || !state.scenarios.length){
+        var s1 = {id:uid(), title:'Plan 2025', year:2025, data:{}};
+        var s2 = {id:uid(), title:'Real 2025', year:2025, data:{}};
+        state.scenarios=[s1,s2];
+        state.baselineId = s1.id;
+        state.currentScenario = s1.id;
+      } else {
+        if (!state.baselineId) state.baselineId = state.scenarios[0].id;
+        if (!state.currentScenario) state.currentScenario = state.scenarios[0].id;
+      }
+
+      ensureFormulaShape();
+      compute();
+      render();
+      markSaved();
+    }
+
+    function ensureFormulaShape(){
+      for (var i=0;i<state.sections.length;i++){
+        var sec = state.sections[i];
+        if (!state.formulas[sec.key]) state.formulas[sec.key] = {};
+        for (var j=0;j<sec.rows.length;j++){
+          var row = sec.rows[j];
+          if (!state.formulas[sec.key][row.key]) state.formulas[sec.key][row.key] = {mode:'manual'};
+        }
+      }
+    }
+
+    // ----- Persistence -----
+    function save(){
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ console.warn('Błąd zapisu', e) }
+    }
+    var saveTimeout=null;
+    function markDirty(){
+      var el = document.getElementById('saveStatus');
+      el.textContent = '– niezapisane';
+      if (saveTimeout) clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(function(){ save(); markSaved(); }, 300);
+    }
+    function markSaved(){ document.getElementById('saveStatus').textContent='– zapisano' }
+
+    // ----- Data helpers -----
+    function getScenario(id){ for (var i=0;i<state.scenarios.length;i++){ if (state.scenarios[i].id===id) return state.scenarios[i]; } return null }
+    function getBaseline(){ return getScenario(state.baselineId) }
+
+    function getVal(sc, secKey, rowKey){
+      var d = sc.data || {}; var s = d[secKey]||{}; var v = s[rowKey];
+      return typeof v==='number'?v:0;
+    }
+    function setVal(sc, secKey, rowKey, value){
+      if (!sc.data) sc.data={}; if (!sc.data[secKey]) sc.data[secKey]={};
+      sc.data[secKey][rowKey] = num(value);
+    }
+
+    // ----- Compute -----
+    function applyFormulasForScenario(sc){
+      for (var i=0;i<state.sections.length;i++){
+        var sec = state.sections[i];
+        for (var j=0;j<sec.rows.length;j++){
+          var row = sec.rows[j]; var f = (state.formulas[sec.key]||{})[row.key] || {mode:'manual'};
+          if (f.mode==='percent-of' && f.of){
+            var src = getVal(sc, f.of.sec, f.of.row);
+            var p = num(f.percent);
+            setVal(sc, sec.key, row.key, src * (p/100.0));
+          } else if (f.mode==='copy' && f.of){
+            var src2 = getVal(sc, f.of.sec, f.of.row);
+            setVal(sc, sec.key, row.key, src2);
+          }
+        }
+      }
+    }
+
+    function sumSectionsAndTotals(){
+      var result = { perScenario:{}, perSection:{} };
+      for (var s=0;s<state.scenarios.length;s++){
+        var sc = state.scenarios[s];
+        var total = 0; var sectSums = {};
+        for (var i=0;i<state.sections.length;i++){
+          var sec = state.sections[i]; var secSum = 0;
+          for (var j=0;j<sec.rows.length;j++){
+            var row = sec.rows[j];
+            if (row.type==='percent') continue;
+            secSum += getVal(sc, sec.key, row.key);
+          }
+          sectSums[sec.key] = secSum;
+          total += secSum;
+        }
+        result.perScenario[sc.id]=total;
+        result.perSection[sc.id]=sectSums;
+      }
+      return result;
+    }
+
+    var computed = { totals:{}, sectionTotals:{}, deltas:{}, yoy:{ row:{}, section:{}, kpi:{} } };
+
+    function compute(){
+      for (var s=0;s<state.scenarios.length;s++) applyFormulasForScenario(state.scenarios[s]);
+      var sums = sumSectionsAndTotals();
+      computed.totals = sums.perScenario;
+      computed.sectionTotals = sums.perSection;
+      if (state.scenarios.length){
+        var first = state.scenarios[0];
+        var baseTotal = computed.totals[first.id]||0;
+        var deltas = {};
+        for (var s2=0;s2<state.scenarios.length;s2++){
+          var sc = state.scenarios[s2];
+          deltas[sc.id] = (computed.totals[sc.id]||0) - baseTotal;
+        }
+        computed.deltas = deltas;
+      }
+      var base = getBaseline();
+      computed.yoy = { row:{}, section:{}, kpi:{} };
+      if (base){
+        for (var s3=0;s3<state.scenarios.length;s3++){
+          var sc2 = state.scenarios[s3];
+          computed.yoy.row[sc2.id] = {};
+          for (var i=0;i<state.sections.length;i++){
+            var sec = state.sections[i];
+            for (var j=0;j<sec.rows.length;j++){
+              var row = sec.rows[j];
+              if (row.type==='percent') { computed.yoy.row[sc2.id][sec.key+'::'+row.key]=null; continue; }
+              var c = getVal(sc2, sec.key, row.key);
+              var b = getVal(base, sec.key, row.key);
+              computed.yoy.row[sc2.id][sec.key+'::'+row.key] = yoy(c,b);
+            }
+          }
+          computed.yoy.section[sc2.id] = {};
+          for (var i2=0;i2<state.sections.length;i2++){
+            var sec2 = state.sections[i2];
+            var c2 = (computed.sectionTotals[sc2.id]||{})[sec2.key];
+            var b2 = (computed.sectionTotals[base.id]||{})[sec2.key];
+            computed.yoy.section[sc2.id][sec2.key] = yoy(c2,b2);
+          }
+          computed.yoy.kpi[sc2.id] = yoy(computed.totals[sc2.id], computed.totals[base.id]);
+        }
+      }
+    }
+
+    // ----- Render -----
+    function render(){
+      renderBaselineSelect();
+      renderGrid();
+      renderRulesList();
+    }
+
+    function renderBaselineSelect(){
+      var sel = document.getElementById('baselineSelect'); sel.innerHTML='';
+      for (var i=0;i<state.scenarios.length;i++){
+        var sc = state.scenarios[i];
+        var opt = document.createElement('option'); opt.value=sc.id; opt.textContent=sc.title+' ('+sc.year+')';
+        if (sc.id===state.baselineId) opt.selected=true; sel.appendChild(opt);
+      }
+      sel.onchange=function(){ state.baselineId = sel.value; markDirty(); compute(); render(); };
+    }
+
+    function renderGrid(){
+      var grid = document.getElementById('grid'); grid.innerHTML='';
+      for (var i=0;i<state.scenarios.length;i++){
+        grid.appendChild(renderScenarioColumn(state.scenarios[i]));
+      }
+    }
+
+    function renderScenarioColumn(sc){
+      var col = document.createElement('div'); col.className='col';
+      var head = document.createElement('div'); head.className='col-head';
+      var left = document.createElement('div'); left.className='left';
+      var title = document.createElement('input'); title.type='text'; title.value=sc.title; title.oninput=function(){ sc.title=title.value; markDirty(); render(); };
+      var year = document.createElement('input'); year.type='number'; year.value=sc.year||2025; year.style.width='90px'; year.oninput=function(){ sc.year = parseInt(year.value,10)||2025; markDirty(); render(); };
+      var badge = document.createElement('span'); badge.className='badge'; badge.textContent=(sc.id===state.currentScenario?'Bieżący':'–');
+      left.appendChild(title); left.appendChild(year); left.appendChild(badge);
+      var right = document.createElement('div'); right.style.display='flex'; right.style.gap='6px';
+      var btnSet = document.createElement('button'); btnSet.textContent='Ustaw jako bieżący'; btnSet.onclick=function(){ state.currentScenario=sc.id; markDirty(); render(); };
+      var btnDel = document.createElement('button'); btnDel.textContent='Usuń'; btnDel.className='btn-danger'; btnDel.onclick=function(){ if (confirm('Usunąć scenariusz?')){ delScenario(sc.id); } };
+      right.appendChild(btnSet); right.appendChild(btnDel);
+      head.appendChild(left); head.appendChild(right);
+      col.appendChild(head);
+
+      for (var i=0;i<state.sections.length;i++){
+        col.appendChild(renderSection(sc, state.sections[i]));
+      }
+
+      var kpis = document.createElement('div'); kpis.className='kpis';
+      var total = computed.totals[sc.id]||0;
+      var card1 = kpiCard('Suma kosztów', fmtPLN(total)+' '+CURRENCY);
+      var delta = computed.deltas[sc.id]||0; var sign = delta>0?'+':'';
+      var card2 = kpiCard('Δ vs scen. 1', sign+fmtPLN(delta)+' '+CURRENCY);
+      var y = computed.yoy.kpi[sc.id];
+      var card3 = kpiCard('YoY (vs bazowy)', y===null||typeof y==='undefined'?'–':(y>=0?'+':'')+fmtPct(y));
+      kpis.appendChild(card1); kpis.appendChild(card2); kpis.appendChild(card3);
+      col.appendChild(kpis);
+
+      return col;
+    }
+
+    function kpiCard(label, val){
+      var c = document.createElement('div'); c.className='kpi';
+      var l = document.createElement('div'); l.className='label'; l.textContent=label;
+      var v = document.createElement('div'); v.className='val'; v.textContent=val;
+      c.appendChild(l); c.appendChild(v); return c;
+    }
+
+    function renderSection(sc, sec){
+      var box = document.createElement('div'); box.className='section';
+      var head = document.createElement('div'); head.className='section-head';
+      var ttl = document.createElement('div'); ttl.className='section-title'; ttl.textContent=sec.title;
+      var fold = document.createElement('a'); fold.href='#'; fold.className='fold'; fold.textContent='(zwiń/rozwiń)';
+      fold.onclick=function(e){ e.preventDefault(); rowsWrap.style.display = rowsWrap.style.display==='none'?'block':'none' };
+      head.appendChild(ttl); head.appendChild(fold);
+      box.appendChild(head);
+
+      var rowsWrap = document.createElement('div'); rowsWrap.className='rows';
+
+      for (var i=0;i<sec.rows.length;i++){
+        rowsWrap.appendChild(renderRow(sc, sec, sec.rows[i]));
+      }
+
+      var totalBox = document.createElement('div'); totalBox.className='total';
+      var left = document.createElement('div'); left.textContent=sec.totalLabel?sec.totalLabel:'';
+      var right = document.createElement('div'); right.className='yoy';
+      var ssum = (computed.sectionTotals[sc.id]||{})[sec.key];
+      var sYoY = (computed.yoy.section[sc.id]||{})[sec.key];
+      right.textContent = (sec.totalLabel?fmtPLN(ssum)+' '+CURRENCY:'') + (sec.totalLabel?' | r/r: ':'') + (sYoY===null||typeof sYoY==='undefined'?'–':(sYoY>=0?'+':'')+fmtPct(sYoY));
+      totalBox.appendChild(left); totalBox.appendChild(right);
+
+      box.appendChild(rowsWrap);
+      box.appendChild(totalBox);
+      return box;
+    }
+
+    function renderRow(sc, sec, row){
+      var f = (state.formulas[sec.key]||{})[row.key] || {mode:'manual'};
+      var r = document.createElement('div'); r.className='row';
+
+      var label = document.createElement('input'); label.type='text'; label.value=row.label; label.oninput=function(){ row.label=label.value; markDirty(); renderRulesList(); };
+
+      var val = document.createElement('input'); val.type='number'; val.step = row.type==='percent'?'0.01':'0.01';
+      var current = getVal(sc, sec.key, row.key);
+      val.value = String(current);
+      if (f.mode!=='manual') { val.disabled=true; val.title='Wartość wyliczana z reguły'; }
+      val.oninput=function(){ setVal(sc, sec.key, row.key, num(val.value)); markDirty(); compute(); render(); };
+
+      var suffix = document.createElement('div'); suffix.className='suffix'; suffix.textContent = (row.type==='percent') ? '%' : CURRENCY;
+
+      var yoyEl = document.createElement('div'); yoyEl.className='yoy';
+      var ry = (computed.yoy.row[sc.id]||{})[sec.key+'::'+row.key];
+      yoyEl.textContent = row.type==='percent' ? '—' : (ry===null||typeof ry==='undefined'?'–':(ry>=0?'+':'')+fmtPct(ry));
+
+      var cfg = document.createElement('div'); cfg.className='cfg'; cfg.textContent='*'; cfg.title='Konfiguruj regułę';
+      cfg.onclick=function(){ openRuleEditor(sec.key,row.key) };
+
+      r.appendChild(label); r.appendChild(val); r.appendChild(suffix); r.appendChild(yoyEl); r.appendChild(cfg);
+      return r;
+    }
+
+    // ----- Rules Panel -----
+    var rfContext = null;
+
+    function renderRulesList(){
+      var box = document.getElementById('rulesList'); box.innerHTML='';
+      for (var i=0;i<state.sections.length;i++){
+        (function(){
+          var sec = state.sections[i];
+          var hdr = document.createElement('div'); hdr.style.margin='6px 0 4px'; hdr.innerHTML='<strong>'+esc(sec.title)+'</strong>';
+          box.appendChild(hdr);
+          for (var j=0;j<sec.rows.length;j++){
+            var row = sec.rows[j];
+            var f = (state.formulas[sec.key]||{})[row.key] || {mode:'manual'};
+            var it = document.createElement('div'); it.className='rule-item';
+            var l = document.createElement('div'); l.textContent=row.label;
+            var r = document.createElement('div'); r.className='muted'; r.textContent=ruleLabel(f);
+            it.appendChild(l); it.appendChild(r);
+            it.onclick=function(sKey,rKey){ return function(){ openRuleEditor(sKey,rKey) } }(sec.key,row.key);
+            box.appendChild(it);
+          }
+        })();
+      }
+    }
+
+    function ruleLabel(f){
+      if (!f||!f.mode||f.mode==='manual') return 'manual';
+      if (f.mode==='copy' && f.of) return '= '+pathToLabel(f.of);
+      if (f.mode==='percent-of' && f.of) return (num(f.percent)||0)+'% z '+pathToLabel(f.of);
+      return 'manual';
+    }
+    function pathToLabel(of){
+      var sec=null,row=null;
+      for (var i=0;i<state.sections.length;i++){ if (state.sections[i].key===of.sec) sec=state.sections[i]; }
+      if (!sec) return of.sec+' / '+of.row;
+      for (var j=0;j<sec.rows.length;j++){ if (sec.rows[j].key===of.row) row=sec.rows[j]; }
+      return (sec?sec.title:of.sec)+' / '+(row?row.label:of.row);
+    }
+
+    function openRuleEditor(secKey,rowKey){
+      rfContext = {secKey:secKey,rowKey:rowKey};
+      var form = document.getElementById('ruleForm'); form.style.display='block';
+      var title = document.getElementById('rfTitle');
+      title.textContent = 'Reguła dla: '+labelByPath(secKey,rowKey);
+      var f = (state.formulas[secKey]||{})[rowKey] || {mode:'manual'};
+      var radios = document.getElementsByName('rfMode');
+      for (var i=0;i<radios.length;i++){ radios[i].checked = (radios[i].value===f.mode); }
+      var rfSec = document.getElementById('rfSec'); rfSec.innerHTML='';
+      for (var s=0;s<state.sections.length;s++){
+        var opt = document.createElement('option'); opt.value=state.sections[s].key; opt.textContent=state.sections[s].title; rfSec.appendChild(opt);
+      }
+      var rfRow = document.getElementById('rfRow');
+      function fillRows(){ rfRow.innerHTML=''; var sec = sectionByKey(rfSec.value); for (var r=0;r<sec.rows.length;r++){ var rr=sec.rows[r]; var o=document.createElement('option'); o.value=rr.key; o.textContent=rr.label; rfRow.appendChild(o);} }
+      rfSec.onchange=fillRows; fillRows();
+      if (f.of){ rfSec.value=f.of.sec; fillRows(); rfRow.value=f.of.row; }
+      document.getElementById('rfPercent').value = f.percent!=null?f.percent:'';
+    }
+
+    function sectionByKey(k){ for (var i=0;i<state.sections.length;i++){ if (state.sections[i].key===k) return state.sections[i]; } return state.sections[0] }
+    function labelByPath(secKey,rowKey){ var s=sectionByKey(secKey); var rr=''; for (var i=0;i<s.rows.length;i++){ if (s.rows[i].key===rowKey) rr=s.rows[i].label; } return s.title+' / '+rr }
+
+    function closeRuleEditor(){ document.getElementById('ruleForm').style.display='none'; rfContext=null }
+
+    document.getElementById('rfCancel').onclick=function(){ closeRuleEditor() };
+    document.getElementById('rfSave').onclick=function(){
+      if (!rfContext) return;
+      var mode = (function(){ var r=document.getElementsByName('rfMode'); for (var i=0;i<r.length;i++){ if (r[i].checked) return r[i].value; } return 'manual' })();
+      var sec = document.getElementById('rfSec').value;
+      var row = document.getElementById('rfRow').value;
+      var percent = num(document.getElementById('rfPercent').value);
+      var f = {mode:mode};
+      if (mode==='percent-of' || mode==='copy'){ f.of={sec:sec,row:row}; }
+      if (mode==='percent-of'){ f.percent = percent; }
+      if (!state.formulas[rfContext.secKey]) state.formulas[rfContext.secKey]={};
+      state.formulas[rfContext.secKey][rfContext.rowKey]=f;
+      markDirty(); compute(); render(); renderRulesList(); closeRuleEditor();
+    };
+
+    function esc(s){ return String(s).replace(/[&<>\"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c] }) }
+
+    // ----- Scenario ops -----
+    document.getElementById('addScenarioBtn').onclick=function(){
+      var sc = {id:uid(), title:'Scenariusz '+(state.scenarios.length+1), year:(new Date()).getFullYear(), data:{}};
+      state.scenarios.push(sc); state.currentScenario=sc.id; markDirty(); compute(); render();
+    };
+    document.getElementById('dupScenarioBtn').onclick=function(){
+      var cs = getScenario(state.currentScenario)||state.scenarios[0];
+      var copy = deepClone(cs); copy.id=uid(); copy.title=cs.title+' (kopia)';
+      state.scenarios.push(copy); state.currentScenario=copy.id; markDirty(); compute(); render();
+    };
+    function delScenario(id){
+      if (state.scenarios.length<=1){ alert('Musi pozostać co najmniej jeden scenariusz.'); return }
+      var idx=-1; for (var i=0;i<state.scenarios.length;i++){ if (state.scenarios[i].id===id){ idx=i; break; } }
+      if (idx>=0){ state.scenarios.splice(idx,1); if (state.baselineId===id) state.baselineId=state.scenarios[0].id; if (state.currentScenario===id) state.currentScenario=state.scenarios[0].id; markDirty(); compute(); render(); }
+    }
+
+    // ----- Section/Row ops -----
+    document.getElementById('addSectionBtn').onclick=function(){
+      var name = prompt('Nazwa sekcji:'); if (!name) return;
+      var key = name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
+      state.sections.push({key:key, title:name, totalLabel:'Razem', rows:[]});
+      ensureFormulaShape(); markDirty(); render();
+    };
+
+    document.getElementById('addRowBtn').onclick=function(){
+      if (!state.sections.length){ alert('Brak sekcji'); return }
+      var sIdx = prompt('Dodaj wiersz do sekcji (indeks 1..'+state.sections.length+'):');
+      var idx = parseInt(sIdx,10)-1; if (!(idx>=0 && idx<state.sections.length)) return;
+      var name = prompt('Etykieta wiersza:'); if (!name) return;
+      var type = prompt('Typ (puste lub percent):');
+      var key = (name+'_'+Math.random().toString(36).slice(2,5)).toLowerCase().replace(/[^a-z0-9]+/g,'_');
+      state.sections[idx].rows.push({key:key,label:name,type:(type==='percent'?'percent':undefined)});
+      ensureFormulaShape(); markDirty(); render(); renderRulesList();
+    };
+
+    // ----- Export / Import / Print -----
+    document.getElementById('exportJsonBtn').onclick=function(){
+      var blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+      var a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='negocjacje2025.json'; a.click();
+    };
+    document.getElementById('importJsonBtn').onclick=function(){
+      var inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+      inp.onchange=function(){
+        var f = inp.files[0]; if (!f) return; var fr = new FileReader();
+        fr.onload=function(){
+          try{ var obj = JSON.parse(fr.result); if (!obj || !obj.scenarios || !obj.sections){ alert('Nieprawidłowy plik'); return }
+            state = obj; ensureFormulaShape(); compute(); render(); markDirty();
+          }catch(e){ alert('Błąd JSON – import przerwany'); }
+        };
+        fr.readAsText(f, 'utf-8');
+      };
+      inp.click();
+    };
+
+    document.getElementById('exportCsvBtn').onclick=function(){
+      var rows=[]; var header=['Sekcja','Wiersz'];
+      for (var i=0;i<state.scenarios.length;i++){ header.push(state.scenarios[i].title); }
+      rows.push(header);
+      for (var s=0;s<state.sections.length;s++){
+        var sec = state.sections[s];
+        for (var r=0;r<sec.rows.length;r++){
+          var row = sec.rows[r];
+          var line=[sec.title, row.label];
+          for (var i2=0;i2<state.scenarios.length;i2++){
+            var sc = state.scenarios[i2]; line.push(String(getVal(sc, sec.key, row.key)));
+          }
+          rows.push(line);
+        }
+      }
+      function escCsv(v){ var s=String(v); if (s.indexOf(';')>=0 || s.indexOf('"')>=0){ s='"'+s.replace(/"/g,'""')+'"'; } return s }
+      var out='';
+      for (var i3=0;i3<rows.length;i3++){ out += rows[i3].map(escCsv).join(';')+'\n'; }
+      var blob = new Blob([out], {type:'text/csv;charset=utf-8'});
+      var a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='negocjacje2025.csv'; a.click();
+    };
+
+    document.getElementById('printBtn').onclick=function(){ window.print() };
+
+    init();
+  })();
+  <\/script>
+</body>
+</html>
